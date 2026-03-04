@@ -1,4 +1,4 @@
-package com.example.devops_java.entity;
+package com.example.java_application.entity;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
