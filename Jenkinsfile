@@ -50,13 +50,29 @@ pipeline {
         }
 
         stage('🔍 Code Quality') {
-            steps {
-                sh '''
-                    echo "Running code quality checks..."
-                    echo "✅ Code quality passed"
-                '''
-            }
-        }
+              agent {
+                  docker {
+                      image 'maven:3.9-eclipse-temurin-21'
+                      args '-v maven-cache:/root/.m2'
+                      image 'eclipse-temurin:25-jdk-alpine'
+                      reuseNode true
+                  }
+              }
+              steps {
+                  withSonarQubeEnv('SonarQube') {
+                      sh 'mvn -B compile sonar:sonar'
+                      sh './mvnw -B compile sonar:sonar'
+                  }
+              }
+          } 
+
+        stage('✅ Quality Gate') {
+              steps {
+                  timeout(time: 5, unit: 'MINUTES') {
+                      waitForQualityGate abortPipeline: true
+                  }
+              }
+          }     
 
         stage('🐳 Docker Build') {
             steps {
